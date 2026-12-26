@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🫁 RESPIRATORY SYSTEM – GRADE 7 | MS. CHUNG</title>
+  <title>📚 TRANG CHỦ BÀI TẬP – E7 | MS. CHUNG</title>
   <style>
     :root {
       --bg-1: #0c4a6e;
@@ -119,9 +119,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
-      text-decoration: none;
-      color: inherit;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .link-card:hover {
@@ -135,6 +134,7 @@
       align-items: center;
       gap: 12px;
       min-width: 0;
+      flex: 1;
     }
     .link-icon {
       width: 46px;
@@ -162,6 +162,31 @@
       word-break: break-all;
     }
 
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .copy-btn {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+    .copy-btn.copied {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
     .link-btn {
       background: linear-gradient(180deg, #0ea5e9, #0284c7);
       color: #fff;
@@ -170,7 +195,7 @@
       font-size: 0.86rem;
       font-weight: 800;
       white-space: nowrap;
-      flex-shrink: 0;
+      text-decoration: none;
       box-shadow: 0 3px 0 #075985;
     }
 
@@ -183,13 +208,6 @@
       color: var(--muted);
       font-weight: 700;
       line-height: 1.6;
-    }
-    .state-box code {
-      background: #e0f2fe;
-      color: #0c4a6e;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.88em;
     }
 
     .footer {
@@ -204,8 +222,8 @@
 <body>
   <div class="container">
     <header class="header">
-      <h1>🫁 RESPIRATORY SYSTEM – GRADE 7</h1>
-      <p>Trang chủ tự động cập nhật toàn bộ bài học, từ vựng &amp; trò chơi trong kho GitHub</p>
+      <h1>📚 TRANG CHỦ BÀI TẬP &amp; ĐỀ ÔN TẬP – E7</h1>
+      <p>Tự động cập nhật toàn bộ bài học từ kho GitHub • Có sẵn nút Copy link gửi học sinh</p>
       <div class="teacher-tag">👩‍🏫 Cô Nguyễn Thị Chung • Zalo: 0967087749</div>
     </header>
 
@@ -214,7 +232,7 @@
         type="text"
         id="searchBox"
         class="search-box"
-        placeholder="🔍 Tìm nhanh bài tập (VD: vocab, game, reading...)"
+        placeholder="🔍 Tìm nhanh bài tập (VD: DE1, DE2, CUOIKI...)"
         oninput="renderFiltered()"
       />
       <button type="button" class="refresh-btn" onclick="loadRepoFiles()">🔄 Làm mới</button>
@@ -233,17 +251,10 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CÔ CHỈ CẦN SỬA ĐÚNG 2 DÒNG NÀY (lấy từ đường link GitHub của cô)
-    // Ví dụ link: https://github.com/nguyenchung/respiratory-grade-7
-    // -> GITHUB_USER = "nguyenchung"
-    // -> REPO_NAME   = "respiratory-grade-7"
-    // =========================================================================
     const GITHUB_USER = "TEN_GITHUB_CUA_CO";
     const REPO_NAME   = "TEN_KHO_RESPIRATORY";
-    const SUB_FOLDER  = ""; // Để trống nếu file .html nằm ngay ngoài cùng
+    const SUB_FOLDER  = "";
 
-    // Tự nhận diện nếu đang chạy trực tiếp trên username.github.io/repo-name
     function detectRepo() {
       let user = GITHUB_USER;
       let repo = REPO_NAME;
@@ -273,8 +284,27 @@
       if (n.includes("read") || n.includes("doc")) return "📰";
       if (n.includes("listen") || n.includes("nghe")) return "🎧";
       if (n.includes("test") || n.includes("kiem-tra") || n.includes("de")) return "📝";
-      if (n.includes("flash")) return "🗂️";
-      return "🫁";
+      return "📄";
+    }
+
+    function buildFullUrl(filename) {
+      const base = window.location.href.split("?")[0].replace(/[^/]*$/, "");
+      const path = SUB_FOLDER ? `${SUB_FOLDER}/${encodeURIComponent(filename)}` : encodeURIComponent(filename);
+      return base + path;
+    }
+
+    function copyLink(url, btn) {
+      navigator.clipboard.writeText(url).then(() => {
+        const oldText = btn.textContent;
+        btn.textContent = "✅ Đã copy!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = oldText;
+          btn.classList.remove("copied");
+        }, 1600);
+      }).catch(() => {
+        prompt("Cô bấm Ctrl+C để copy đường link này:", url);
+      });
     }
 
     async function loadRepoFiles() {
@@ -282,18 +312,6 @@
       const statusEl = document.getElementById("statusText");
       const countEl = document.getElementById("countText");
       const { user, repo } = detectRepo();
-
-      if (user === "TEN_GITHUB_CUA_CO" || repo === "TEN_KHO_RESPIRATORY") {
-        statusEl.textContent = "⚠️ Chưa cấu hình tên kho GitHub";
-        listEl.innerHTML = `
-          <div class="state-box">
-            Cô mở file <code>index.html</code> và sửa 2 dòng đầu trong thẻ <code>&lt;script&gt;</code>:<br>
-            <code>const GITHUB_USER = "...";</code><br>
-            <code>const REPO_NAME = "...";</code><br>
-            Sau đó tải lên GitHub Pages, trang sẽ tự động quét và hiện toàn bộ file <code>.html</code> mới mỗi khi cô thêm bài!
-          </div>`;
-        return;
-      }
 
       statusEl.textContent = `Đang quét kho ${user}/${repo}...`;
       const pathPart = SUB_FOLDER ? `/${SUB_FOLDER}` : "";
@@ -313,11 +331,7 @@
         renderFiltered();
       } catch (err) {
         statusEl.textContent = "❌ Không tải được danh sách file";
-        listEl.innerHTML = `
-          <div class="state-box">
-            Không thể kết nối GitHub API cho kho <code>${user}/${repo}</code>.<br>
-            Cô kiểm tra lại tên <code>GITHUB_USER</code> / <code>REPO_NAME</code> và đảm bảo kho đang ở chế độ <b>Public</b> nhé.
-          </div>`;
+        listEl.innerHTML = `<div class="state-box">Không thể kết nối GitHub API cho kho <code>${user}/${repo}</code>.</div>`;
       }
     }
 
@@ -332,15 +346,6 @@
 
       countEl.textContent = `${filtered.length} / ${allFiles.length} bài`;
 
-      if (allFiles.length === 0) {
-        listEl.innerHTML = `
-          <div class="state-box">
-            Hiện chưa có file bài tập <code>.html</code> nào trong kho.<br>
-            Chỉ cần cô tải thêm file mới (VD: <code>bai-1-vocab.html</code>) lên GitHub, trang này sẽ <b>tự động cập nhật</b>!
-          </div>`;
-        return;
-      }
-
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="state-box">Không tìm thấy bài nào khớp với từ khóa "${q}".</div>`;
         return;
@@ -349,10 +354,11 @@
       listEl.innerHTML = "";
       filtered.forEach(f => {
         const href = SUB_FOLDER ? `${SUB_FOLDER}/${encodeURIComponent(f.name)}` : encodeURIComponent(f.name);
-        const a = document.createElement("a");
-        a.className = "link-card";
-        a.href = href;
-        a.innerHTML = `
+        const fullUrl = buildFullUrl(f.name);
+
+        const card = document.createElement("div");
+        card.className = "link-card";
+        card.innerHTML = `
           <div class="link-left">
             <div class="link-icon">${pickIcon(f.name)}</div>
             <div class="link-info">
@@ -360,9 +366,15 @@
               <div class="link-sub">${f.name}</div>
             </div>
           </div>
-          <div class="link-btn">Mở bài →</div>
+          <div class="card-actions">
+            <button type="button" class="copy-btn">📋 Copy link</button>
+            <a href="${href}" class="link-btn">Mở bài →</a>
+          </div>
         `;
-        listEl.appendChild(a);
+        card.querySelector(".copy-btn").addEventListener("click", function () {
+          copyLink(fullUrl, this);
+        });
+        listEl.appendChild(card);
       });
     }
 
